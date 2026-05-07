@@ -1,0 +1,475 @@
+{
+    "13Loans Customer Care": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/e23eb31f-2f75-456b-9549-94da89a534ec",
+        "routing_profiles": [
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Irene Furaque",
+            "Myka Navarrete",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "Angela Hernandez"
+        ]
+    },
+    "ASK LMG": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/de64d1b2-beb5-42d0-a1d8-a8f69e063b4a",
+        "routing_profiles": [
+            "Lamia Hoblos",
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Irene Furaque",
+            "Myka Navarrete",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Pasquale Silipo",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "Angela Hernandez"
+        ]
+    },
+    "ASKLMG Outbound": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/b3ade70d-7b6f-4af4-8de3-7776a9a8269a",
+        "routing_profiles": []
+    },
+    "Account Services": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/419b363f-ef54-486e-b8ce-2f671cb34d58",
+        "routing_profiles": [
+            "Account Services"
+        ]
+    },
+    "Account Services Other inquiries": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/b1edb9e6-6f52-466a-9a7e-721640e125fb",
+        "routing_profiles": [
+            "Account Services"
+        ]
+    },
+    "Accreditations - Assets": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/42cd9a00-99fb-49aa-843c-b7824c56aaa7",
+        "routing_profiles": [
+            "LMG - Accreditations Asset",
+            "LMG - Accreditations"
+        ]
+    },
+    "Accreditations - Commercial": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/03919c6e-21f4-4220-9a92-f36dc533a9aa",
+        "routing_profiles": [
+            "LMG - Accreditations Resi & Comm",
+            "LMG - Accreditations"
+        ]
+    },
+    "Accreditations - Residential": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/a3798606-f6b4-4cd0-9787-31586d5ee063",
+        "routing_profiles": [
+            "LMG - Accreditations Resi",
+            "LMG - Accreditations Resi & Comm",
+            "LMG - Accreditations"
+        ]
+    },
+    "Accreditations.": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/5a470758-9f0c-4348-8c30-8e391ac72a33",
+        "routing_profiles": [
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Rosalyn Angustin"
+        ]
+    },
+    "Agg Support": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/0715756a-a9c1-42e8-8ce1-b6d1a4d6e2b1",
+        "routing_profiles": [
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Rosalyn Angustin"
+        ]
+    },
+    "Agreements": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/f30a045d-9d15-4b42-be73-ff54f44d0ce2",
+        "routing_profiles": [
+            "LMG - Agreements"
+        ]
+    },
+    "Agreements.": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/ac57a115-cc85-4a3d-a6f8-39c498a4ae47",
+        "routing_profiles": [
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Rosalyn Angustin"
+        ]
+    },
+    "Apply Online or Lodgement": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/c19792fa-ac82-4807-80ae-c4263ee52a5d",
+        "routing_profiles": [
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "Regine Decena",
+            "Allan Graham",
+            "Irene Furaque",
+            "Myka Navarrete",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Pasquale Silipo",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "Angela Hernandez"
+        ]
+    },
+    "Asset or Commercial": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/31cda286-278a-434b-96d7-5b2eb58bc10c",
+        "routing_profiles": [
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Rochelene Mago",
+            "Carlito Rama"
+        ]
+    },
+    "BasicQueue": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/42edab52-8ca6-4569-a71d-6101d632e01f",
+        "routing_profiles": [
+            "Basic Routing Profile"
+        ]
+    },
+    "BasicQueue - NZFSG": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/3fa20665-818b-4440-8cd7-5755ad88f210",
+        "routing_profiles": []
+    },
+    "Billing": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/81f5dcc1-f580-4af6-9440-66c230cfde05",
+        "routing_profiles": [
+            "LMG - Billing"
+        ]
+    },
+    "Broker Compliance": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/e622407a-dce8-48a9-9166-f0ddbb032c51",
+        "routing_profiles": [
+            "LMG Broker Compliance"
+        ]
+    },
+    "Commission and Accounts": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/908bba16-0412-43e9-9a83-175b5057f91b",
+        "routing_profiles": [
+            "Commission and Accounts"
+        ]
+    },
+    "Commissions - Choice": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/0a51709e-b174-4eca-990e-ac33f16c0003",
+        "routing_profiles": [
+            "LMG - Commissions CHOICE FAST",
+            "LMG - Commissions FAST CHOICE"
+        ]
+    },
+    "Commissions - FAST": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/655f8d87-d9af-4c46-ab11-ebe99e459f3f",
+        "routing_profiles": [
+            "LMG - Commissions CHOICE FAST",
+            "LMG - Commissions FAST CHOICE"
+        ]
+    },
+    "Commissions - Loan Market": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/6d2c169c-6e48-44b3-94fe-c6ed83d21914",
+        "routing_profiles": [
+            "LMG - Commissions Loan Market"
+        ]
+    },
+    "Commissions - PLAN": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/9b17bd32-7f29-4ad1-ab06-2229b3f66352",
+        "routing_profiles": [
+            "LMG - Commissions PLAN"
+        ]
+    },
+    "Customer Support": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/d39ae5db-9ce4-4f7d-811c-0224ef805a5f",
+        "routing_profiles": [
+            "Lamia Hoblos",
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Irene Furaque",
+            "Myka Navarrete",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Pasquale Silipo",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "Angela Hernandez"
+        ]
+    },
+    "Elite Care Team": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/ac03bcdc-280a-42df-a3f9-c39e6aafd29f",
+        "routing_profiles": [
+            "Larisse Medina"
+        ]
+    },
+    "File Review Enquiries": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/0830acd2-5cf8-4b1f-8351-bade00e11c14",
+        "routing_profiles": [
+            "Other compliance related enquiries\u2028"
+        ]
+    },
+    "Finance": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/1cb0e7ef-0654-416d-baf3-76dfc00c3cf7",
+        "routing_profiles": [
+            "LMG - Accounts Payable - Finance"
+        ]
+    },
+    "General Enquiries": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/925d81dc-d31f-458d-822e-9cbf0f4a62f5",
+        "routing_profiles": [
+            "General Enquiries",
+            "Licensing and FSPR - General Enquiries",
+            "Multi Queue - Arvin"
+        ]
+    },
+    "LMG": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/ffabac21-b380-4934-a408-e236768682cc",
+        "routing_profiles": [
+            "LMG - Payroll",
+            "Basic Routing Profile - LMG",
+            "LMG Corporate"
+        ]
+    },
+    "Licensing and FSPR": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/2258acaf-92d3-4f96-b3f6-b1536e71b7df",
+        "routing_profiles": [
+            "Licensing & FSPR enquiries",
+            "Licensing and FSPR - General Enquiries",
+            "Multi Queue - Arvin"
+        ]
+    },
+    "Loan Market Marketing": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/87cfb7df-7ff3-4171-bfa3-d6c3883fc809",
+        "routing_profiles": []
+    },
+    "MyCRM Support": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/682c7887-ca00-46ba-8bea-0630a79089ac",
+        "routing_profiles": [
+            "MyCRM Support Primary",
+            "MyCRM Support Secondary"
+        ]
+    },
+    "MyCRM Support.": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/100d6e43-03cb-4fff-b7a8-0c78ceb157b1",
+        "routing_profiles": [
+            "Lamia Hoblos",
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Irene Furaque",
+            "Myka Navarrete",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Pasquale Silipo",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "Angela Hernandez"
+        ]
+    },
+    "NZFSG": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/9d6ea77c-433d-405e-914e-04b06d426896",
+        "routing_profiles": [
+            "NZFSG"
+        ]
+    },
+    "NZFSG  Not Recorded": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/87a12f8f-952d-43ba-8a77-613f76b960c6",
+        "routing_profiles": [
+            "NZFSG  Not Recorded"
+        ]
+    },
+    "Onboarding - Agreement Holder or Loan Writer": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/f508ef59-4236-4f59-8704-fb1e23b8214d",
+        "routing_profiles": [
+            "LMG - Onboarding"
+        ]
+    },
+    "Onboarding - Asset Finance Specialist": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/1e6bbab0-de24-4fdc-bcb7-8c5198e59fc3",
+        "routing_profiles": [
+            "LMG - Onboarding Asset Finance Specialist",
+            "LMG - Onboarding"
+        ]
+    },
+    "Onboarding - CSM Admin": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/ffa92352-882f-41b2-b8fa-dfed1c5d4063",
+        "routing_profiles": [
+            "LMG - Onboarding"
+        ]
+    },
+    "Onboarding - Enterprise Partner": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/24aff6c4-69c3-4fcb-839c-e90d98e2c353",
+        "routing_profiles": [
+            "LMG - Onboarding Enterprise Partner",
+            "LMG - Onboarding"
+        ]
+    },
+    "Onboarding and Accreditation": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/39844ca3-4081-46fa-8ddc-20d185c7021f",
+        "routing_profiles": [
+            "Onboarding and Accreditation",
+            "Multi Queue - Arvin"
+        ]
+    },
+    "Onboarding.": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/d97e649e-516f-4974-9e85-51281fc956b5",
+        "routing_profiles": [
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Rosalyn Angustin"
+        ]
+    },
+    "Other Compliance Enquiries": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/97adbc61-df13-4003-8a57-5cd4c9523d33",
+        "routing_profiles": [
+            "Other compliance related enquiries\u2028"
+        ]
+    },
+    "Other inquiries - Agg Support": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/655d6b5b-4897-43f9-aea1-58ec2d77073c",
+        "routing_profiles": [
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Rosalyn Angustin"
+        ]
+    },
+    "Other inquiries - Customer Support": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/739c1983-6dc6-407f-9ab2-58a79606513a",
+        "routing_profiles": [
+            "Lamia Hoblos",
+            "Mary Santiago",
+            "Jaymee Santos",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "Allan Graham",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "Rochelene Mago",
+            "Carlito Rama"
+        ]
+    },
+    "Outsource": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/23e32ac8-b8c8-49d7-8188-4df7724adcf0",
+        "routing_profiles": [
+            "Outsource"
+        ]
+    },
+    "Outsource TL Group": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/9a3d2f5c-0559-4adb-a420-b25232fafc08",
+        "routing_profiles": [
+            "LMG Outsource TL Group"
+        ]
+    },
+    "Payroll": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/4fdf4a08-b1cc-4765-8221-f7d13b09f6cc",
+        "routing_profiles": []
+    },
+    "Platform Service - DNS": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/204f685a-6d8a-44a8-9fc9-6f4600cf7aa6",
+        "routing_profiles": [
+            "LMG - Platform Services DNS"
+        ]
+    },
+    "Platform Service - Data Transfer": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/b20353ee-6e8f-4a08-a31b-c8b5ed2c575b",
+        "routing_profiles": [
+            "LMG - Platform Services Data Transfer"
+        ]
+    },
+    "Portfolio Maintaince": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/6d4ff4dd-c2e5-41bf-8cf0-ca1228a1b3f7",
+        "routing_profiles": [
+            "LMG - Portfolio Maintaince"
+        ]
+    },
+    "Voicemail": {
+        "arn": "arn:aws:connect:ap-southeast-2:173813370181:instance/d04a4549-bb61-41dc-81b6-dbc765c30fdb/queue/59d37bc5-6326-4367-a42b-ab24fb89a830",
+        "routing_profiles": [
+            "LMG - Commissions Loan Market",
+            "Brian Truoug",
+            "Darian Anderson",
+            "Lamia Hoblos",
+            "Perry Papadimitropoulos",
+            "Mary Santiago",
+            "Jaymee Santos",
+            "LMG - Commissions CHOICE FAST",
+            "LMG - Accreditations Resi",
+            "Kyla Albolote",
+            "David Dalton",
+            "Regine Decena",
+            "LMG - Onboarding Enterprise Partner",
+            "NZFSG  Not Recorded",
+            "LMG - Accreditations Asset",
+            "LMG - Onboarding Asset Finance Specialist",
+            "Allan Graham",
+            "LMG - Platform Services DNS",
+            "Basic Routing Profile - LMG",
+            "Irene Furaque",
+            "NZFSG",
+            "Myka Navarrete",
+            "LMG - Accreditations Resi & Comm",
+            "Ethan Morgan",
+            "Claire Jarencio",
+            "LMG - Agreements",
+            "Rosalyn Angustin",
+            "LMG - Accreditations",
+            "LMG - Commissions FAST CHOICE",
+            "Larisse Medina",
+            "Tulasi Pidugu",
+            "Kathryn Dawal",
+            "LMG - Platform Services Data Transfer",
+            "Pasquale Silipo",
+            "LMG - Portfolio Maintaince",
+            "LMG - Commissions PLAN",
+            "Rochelene Mago",
+            "Carlito Rama",
+            "LMG Corporate",
+            "LMG - Onboarding",
+            "Angela Hernandez"
+        ]
+    }
+}
