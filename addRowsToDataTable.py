@@ -1,215 +1,382 @@
+# ==============================================================================
+# Amazon Connect 'reception_numbers' Data Table Ingestion & Sync Script
+# ------------------------------------------------------------------------------
+# Cleanses and deduplicates raw office numbers (formatting them like 0747729600),
+# self-heals by creating the table and its schema attributes if they are missing,
+# and reconciles the Connect table with local data using safe batch operations.
+# ==============================================================================
+
 import boto3
+import re
 from botocore.exceptions import ClientError
 
 # ── AWS CONFIG ────────────────────────────────────────────────────────────────
-INSTANCE_ID  = "9e051220-c92f-45cc-bfaa-410eef581028" 
+INSTANCE_ID  = "4b98940b-8017-410d-9d2d-450e7d94c286" 
 AWS_REGION   = "ap-southeast-2"
-AWS_PROFILE  = "contacx-dev"
-# ─────────────────────────────────────────────────────────────────────────────
+AWS_PROFILE  = "maurice-blackburn-nonprod"
 
+# ─────────────────────────────────────────────────────────────────────────────
 
 # ── TABLE CONFIG ──────────────────────────────────────────────────────────────
-TABLE_ID = "044b9514-e6a0-4777-86d9-c6f0b87a2869" 
-
-# The primary key attribute(s) for this table.
-# Most tables have a single primary key, but Connect supports composite keys.
-# List the attribute name(s) in order, matching your table schema exactly.
-PRIMARY_KEY_ATTRIBUTES = ["queue_id"]   # e.g. ["queue_id"] or ["region", "queue_name"]
+TABLE_NAME = "reception_numbers"
+TABLE_DESCRIPTION = "Reception phone numbers, offices, queues, and open hours"
 # ─────────────────────────────────────────────────────────────────────────────
 
-# ── ROWS TO INSERT ────────────────────────────────────────────────────────────
-# Each dict must include all primary key attributes (matching PRIMARY_KEY_ATTRIBUTES above)
-# plus any non-primary attributes defined in your table schema.
-# All values must be strings — Connect Data Tables only support string values.
-#
-# Structure:
-# {
-#     "queue_id": "C001",          ← primary key attribute(s)
-#     "queue_arn":   "arn:aws:...",   ← non-primary attributes
-#     "queue_name":        "gold",
-# }
-# ─────────────────────────────────────────────────────────────────────────────
-ROWS = [
-    {
-        "queue_id": "C001",
-        "queue_arn": "arn:aws:connect:ap-southeast-2:123456789012:instance/xxx/queue/yyy",
-        "queue_name": "gold",
-    },
-    {
-        "queue_id": "C002",
-        "queue_arn": "arn:aws:connect:ap-southeast-2:123456789012:instance/xxx/queue/zzz",
-        "queue_name": "silver",
-    },
+# ── RAW OFFICE DATA ──────────────────────────────────────────────────────────
+RAW_OFFICES_DATA = [
+    {"Office": "Browns Plains", "Number": "(07) 3809 7400", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Cairns", "Number": "(07) 4051 3233", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Darwin", "Number": "(08) 8914 2300", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (NT Time)"},
+    {"Office": "Mackay", "Number": "(07) 4960 7400", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Maroochydore", "Number": "(07) 5430 8700", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Adelaide", "Number": "(08) 7109 2700", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (SA Time)"},
+    {"Office": "Bendigo", "Number": "(03) 5444 4969", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Craigieburn", "Number": "(03) 8314 1200", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Dandenong", "Number": "(03) 9794 0403", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Frankston", "Number": "(03) 9784 6100", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Geelong", "Number": "(03) 5221 1152", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Hamilton Hill", "Number": "(08) 9331 1120", "Queue": "VIC_Reception", "Open Hours": "9:00am - 5:00pm (WA Time)"},
+    {"Office": "Melbourne", "Number": "(03) 9605 2700", "Queue": "VIC_Reception", "Open Hours": "8:30am-5:30pm (VIC Time)"},
+    {"Office": "Mildura", "Number": "(03) 5018 4000", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Perth", "Number": "(08) 6220 4300", "Queue": "VIC_Reception", "Open Hours": "9:00am - 5:00pm (WA Time)"},
+    {"Office": "Reservoir", "Number": "(03) 9462 2608", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Ringwood", "Number": "(03) 9876 8555", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Sunshine", "Number": "(03) 9310 2966", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Traralgon", "Number": "(03) 5174 8633", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Wangaratta", "Number": "(03) 5720 1500", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Greensborough", "Number": "(03) 9431 7500", "Queue": "VIC_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Brisbane", "Number": "(07) 3016 0300", "Queue": "QLD_Reception", "Open Hours": "8:00am-5:30pm (QLD Time)"},
+    {"Office": "Bundaberg", "Number": "(07) 4111 1900", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Chermside (Brisbane North) (North Lakes)", "Number": "(07) 3490 4700", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Gympie", "Number": "(07) 5430 8700", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Ipswich", "Number": "(07) 3280 7100", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "North Lakes (Brisbane North)", "Number": "(07) 5316 0900", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Palm Beach (Gold Coast)", "Number": "(07) 5561 1300", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Southport (Gold Coast)", "Number": "(07) 5561 1300", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Toowoomba", "Number": "(07) 4646 1000", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Rockhampton", "Number": "(07) 4999 3800", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"},
+    {"Office": "Sydney", "Number": "(02) 9261 1488", "Queue": "SYD_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Parramatta", "Number": "(02) 6120 5013", "Queue": "SYD_Reception", "Open Hours": "9:00am-5:00pm (VIC Time)"},
+    {"Office": "Townsville", "Number": "(07) 4772 9600", "Queue": "QLD_Reception", "Open Hours": "9:00am-5:00pm (QLD Time)"}
 ]
-# ─────────────────────────────────────────────────────────────────────────────
 
+def cleanse_number(number_str):
+    """Remove parentheses, spaces, and non-digit characters from the phone number."""
+    if number_str is None:
+        return ""
+    if not isinstance(number_str, str):
+        number_str = str(number_str)
+    if not number_str:
+        return ""
+    return re.sub(r"\D", "", number_str)
+
+def group_offices_by_number(raw_data):
+    """
+    Groups raw offices data by their cleansed phone numbers.
+    Concatenates office names with " & " when they share the same number.
+    Returns a dictionary of cleansed_number -> {Office, Queue, Open Hours}
+    """
+    if not raw_data:
+        return {}
+    grouped = {}
+    for entry in raw_data:
+        if not isinstance(entry, dict):
+            continue
+        cleansed = cleanse_number(entry.get("Number") or "")
+        if not cleansed:
+            continue
+        
+        office_name = (entry.get("Office") or "").strip()
+        queue = (entry.get("Queue") or "").strip()
+        open_hours = (entry.get("Open Hours") or "").strip()
+        
+        if cleansed in grouped:
+            existing_offices = grouped[cleansed]["Office"].split(" & ")
+            if office_name not in existing_offices:
+                if grouped[cleansed]["Office"]:
+                    grouped[cleansed]["Office"] = grouped[cleansed]["Office"] + " & " + office_name
+                else:
+                    grouped[cleansed]["Office"] = office_name
+        else:
+            grouped[cleansed] = {
+                "Office": office_name,
+                "Queue": queue,
+                "Open Hours": open_hours
+            }
+    return grouped
 
 def get_client(service):
-    session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+    import os
+    if os.environ.get("AWS_ACCESS_KEY_ID") or os.environ.get("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI") or os.environ.get("AWS_WEB_IDENTITY_TOKEN_FILE"):
+        # Prioritize exported environment variables or IAM role credentials
+        session = boto3.Session(region_name=AWS_REGION)
+    else:
+        try:
+            session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+        except Exception:
+            session = boto3.Session(region_name=AWS_REGION)
     return session.client(service)
 
+def find_data_table_by_name(connect, instance_id, table_name):
+    """Lists data tables to find one matching table_name."""
+    paginator = connect.get_paginator("list_data_tables")
+    for page in paginator.paginate(InstanceId=instance_id):
+        for table in page.get("DataTableSummaryList", []):
+            if table.get("Name") == table_name:
+                return table.get("Id")
+    return None
 
-def build_primary_values(row_def):
-    """Build the PrimaryValues list from a row dict based on PRIMARY_KEY_ATTRIBUTES."""
-    return [
-        {"AttributeName": attr, "Value": row_def[attr]}
-        for attr in PRIMARY_KEY_ATTRIBUTES
+def create_reception_numbers_table(connect, instance_id, table_name):
+    """Creates a new Amazon Connect data table."""
+    try:
+        resp = connect.create_data_table(
+            InstanceId=instance_id,
+            Name=table_name,
+            Description=TABLE_DESCRIPTION,
+            ValueLockLevel="NONE",
+            TimeZone="Australia/Melbourne",
+            Status="PUBLISHED"
+        )
+        table_id = resp.get("Id")
+        print(f"Created table '{table_name}' with ID: {table_id}")
+        return table_id
+    except ClientError as e:
+        print(f"[ERROR] Failed to create data table: {e.response['Error']['Message']}")
+        raise e
+
+def ensure_table_attributes(connect, instance_id, table_id):
+    """Ensures all 4 required attributes exist in the table schema."""
+    existing_attrs = []
+    try:
+        resp = connect.list_data_table_attributes(
+            InstanceId=instance_id,
+            DataTableId=table_id
+        )
+        existing_attrs = [attr.get("Name") for attr in resp.get("Attributes", [])]
+    except ClientError as e:
+        print(f"[WARN] Could not retrieve existing attributes: {e.response['Error']['Message']}")
+
+    required_attrs = [
+        {"Name": "System Number", "ValueType": "TEXT", "Primary": True},
+        {"Name": "Office", "ValueType": "TEXT", "Primary": False},
+        {"Name": "Queue", "ValueType": "TEXT", "Primary": False},
+        {"Name": "Open Hours", "ValueType": "TEXT", "Primary": False}
     ]
 
-
-def build_attributes(row_def):
-    """Build the non-primary Attributes dict from a row dict."""
-    return {
-        k: v for k, v in row_def.items()
-        if k not in PRIMARY_KEY_ATTRIBUTES
-    }
-
-
-def get_probe_attribute(row_def):
-    """
-    Return the first non-primary attribute name to use as the AttributeName
-    probe in BatchDescribeDataTableValues. Any attribute works since we only
-    care about the Found flag in the response, not the actual returned value.
-    """
-    for k in row_def:
-        if k not in PRIMARY_KEY_ATTRIBUTES:
-            return k
-    # Fallback: if the row has no non-primary attributes, reuse the first primary key.
-    return PRIMARY_KEY_ATTRIBUTES[0]
-
-
-def check_existing_rows(connect, row_defs):
-    """
-    Use BatchDescribeDataTableValues to check which rows already exist.
-    Returns a set of primary-value tuples for rows that already exist.
-
-    The API requires each Values entry to have:
-      - PrimaryValues: list of {AttributeName, Value} for the primary key(s)
-      - AttributeName: any valid non-primary attribute name (we only read Found)
-    """
-    existing = set()
-    if not row_defs:
-        return existing
-
-    try:
-        values_to_describe = [
-            {
-                "PrimaryValues": build_primary_values(row),
-                "AttributeName": get_probe_attribute(row),
-            }
-            for row in row_defs
-        ]
-        resp = connect.batch_describe_data_table_value(
-            InstanceId=INSTANCE_ID,
-            DataTableId=TABLE_ID,
-            Values=values_to_describe,
-        )
-        for item in resp.get("Values", []):
-            if item.get("Found"):
-                pk_tuple = tuple(
-                    pv["Value"] for pv in item.get("PrimaryValues", [])
+    for attr_def in required_attrs:
+        name = attr_def["Name"]
+        if name in existing_attrs:
+            print(f"  Attribute '{name}' already exists.")
+        else:
+            print(f"  Creating attribute '{name}'...")
+            try:
+                connect.create_data_table_attribute(
+                    InstanceId=instance_id,
+                    DataTableId=table_id,
+                    Name=name,
+                    ValueType=attr_def["ValueType"],
+                    Primary=attr_def["Primary"]
                 )
-                existing.add(pk_tuple)
+                print(f"    [OK] Created attribute '{name}'")
+            except ClientError as e:
+                print(f"    [ERROR] Failed to create attribute '{name}': {e.response['Error']['Message']}")
+                raise e
+
+def get_existing_table_values(connect, instance_id, table_id):
+    """
+    Lists all values in the data table and builds a nested structure:
+    {
+        "0738097400": {
+            "Office": {
+                "Value": "Browns Plains",
+                "LockVersion": { ... }
+            },
+            "Queue": {
+                "Value": "QLD_Reception",
+                "LockVersion": { ... }
+            },
+            ...
+        }
+    }
+    """
+    existing_records = {}
+    paginator = connect.get_paginator("list_data_table_values")
+    try:
+        for page in paginator.paginate(InstanceId=instance_id, DataTableId=table_id):
+            for item in page.get("Values", []):
+                p_vals = item.get("PrimaryValues", [])
+                if not p_vals:
+                    continue
+                # Assuming the first primary value is 'System Number'
+                system_number = p_vals[0].get("Value")
+                attr_name = item.get("AttributeName")
+                val = item.get("Value")
+                lock = item.get("LockVersion")
+                
+                if system_number not in existing_records:
+                    existing_records[system_number] = {}
+                
+                existing_records[system_number][attr_name] = {
+                    "Value": val,
+                    "LockVersion": lock
+                }
     except ClientError as e:
-        print(f"[WARN] Could not pre-check existing rows: {e.response['Error']['Message']}")
-        print("       Proceeding without duplicate check — existing rows may cause errors.\n")
+        print(f"[WARN] Error listing existing table values: {e.response['Error']['Message']}")
+    return existing_records
 
-    return existing
+def delete_records(connect, instance_id, table_id, to_delete):
+    """Deletes cell values from the data table."""
+    if not to_delete:
+        return
+    
+    # batch_delete_data_table_value takes up to 25 items
+    batch_size = 25
+    for i in range(0, len(to_delete), batch_size):
+        batch = to_delete[i:i + batch_size]
+        delete_payload = [
+            {
+                "PrimaryValues": [{"AttributeName": "System Number", "Value": item["System Number"]}],
+                "AttributeName": item["AttributeName"],
+                "LockVersion": item["LockVersion"]
+            }
+            for item in batch
+        ]
+        try:
+            resp = connect.batch_delete_data_table_value(
+                InstanceId=instance_id,
+                DataTableId=table_id,
+                Values=delete_payload
+            )
+            successful = len(resp.get("Successful", []))
+            failed = len(resp.get("Failed", []))
+            print(f"  Batch deleted: {successful} successful, {failed} failed.")
+            for failure in resp.get("Failed", []):
+                pk_val = failure["PrimaryValues"][0]["Value"]
+                attr = failure.get("AttributeName")
+                err = failure.get("Message", "Unknown error")
+                print(f"    [ERROR] Failed to delete cell '{pk_val}' / '{attr}': {err}")
+        except ClientError as e:
+            print(f"  [ERROR] Failed batch delete: {e.response['Error']['Message']}")
 
-
-def primary_key_tuple(row_def):
-    """Return a hashable tuple of the primary key values for a row."""
-    return tuple(row_def[attr] for attr in PRIMARY_KEY_ATTRIBUTES)
-
+def create_records(connect, instance_id, table_id, to_create):
+    """Creates cell values in the data table."""
+    if not to_create:
+        return
+    
+    # batch_create_data_table_value takes up to 25 items
+    batch_size = 25
+    for i in range(0, len(to_create), batch_size):
+        batch = to_create[i:i + batch_size]
+        create_payload = [
+            {
+                "PrimaryValues": [{"AttributeName": "System Number", "Value": item["System Number"]}],
+                "AttributeName": item["AttributeName"],
+                "Value": item["Value"]
+            }
+            for item in batch
+        ]
+        try:
+            resp = connect.batch_create_data_table_value(
+                InstanceId=instance_id,
+                DataTableId=table_id,
+                Values=create_payload
+            )
+            successful = len(resp.get("Successful", []))
+            failed = len(resp.get("Failed", []))
+            print(f"  Batch created: {successful} successful, {failed} failed.")
+            for failure in resp.get("Failed", []):
+                pk_val = failure["PrimaryValues"][0]["Value"]
+                attr = failure.get("AttributeName")
+                err = failure.get("Message", "Unknown error")
+                print(f"    [ERROR] Failed to create cell '{pk_val}' / '{attr}': {err}")
+        except ClientError as e:
+            print(f"  [ERROR] Failed batch create: {e.response['Error']['Message']}")
 
 def main():
+    print(f"AWS Profile : {AWS_PROFILE}")
+    print(f"AWS Region  : {AWS_REGION}")
+    print(f"Instance ID : {INSTANCE_ID}")
+    print(f"Table Name  : {TABLE_NAME}")
+
+    # 1. Standardizing and grouping records
+    grouped_records = group_offices_by_number(RAW_OFFICES_DATA)
+    print(f"Total structured unique rows locally: {len(grouped_records)}")
+
+    # 2. Setup AWS Client
     connect = get_client("connect")
 
-    print(f"\nTarget instance  : {INSTANCE_ID}")
-    print(f"Table ID         : {TABLE_ID}")
-    print(f"Primary key(s)   : {PRIMARY_KEY_ATTRIBUTES}")
-    print(f"Rows to insert   : {len(ROWS)}\n")
+    # 3. Resolve table ID
+    print(f"Searching for existing data table '{TABLE_NAME}'...")
+    table_id = find_data_table_by_name(connect, INSTANCE_ID, TABLE_NAME)
+    if table_id:
+        print(f"Found existing data table. ID: {table_id}")
+    else:
+        print(f"Table '{TABLE_NAME}' not found. Initiating creation...")
+        table_id = create_reception_numbers_table(connect, INSTANCE_ID, TABLE_NAME)
 
-    # ── Validate rows have all required primary key fields ────────────────────
-    valid_rows = []
-    for i, row in enumerate(ROWS):
-        missing = [pk for pk in PRIMARY_KEY_ATTRIBUTES if pk not in row]
-        if missing:
-            print(f"  [ERROR] Row {i+1} is missing primary key field(s): {missing}. Skipping.")
-        else:
-            valid_rows.append(row)
+    # 4. Ensure correct schema attributes
+    print("Checking and ensuring table schema attributes...")
+    ensure_table_attributes(connect, INSTANCE_ID, table_id)
 
-    if not valid_rows:
-        print("\nNo valid rows to insert.")
-        return
+    # 5. Fetch existing values and lock versions
+    print("Querying existing records from Amazon Connect...")
+    existing_records = get_existing_table_values(connect, INSTANCE_ID, table_id)
+    print(f"Found {len(existing_records)} unique primary key records stored.")
 
-    # ── Check which rows already exist ───────────────────────────────────────
-    print("Checking for existing rows...")
-    existing_keys = check_existing_rows(connect, valid_rows)
-    print(f"Found {len(existing_keys)} row(s) that already exist.\n")
-    print("-" * 60)
+    # 6. Separate into inserts and updates
+    to_create = []
+    to_delete = []
 
-    rows_to_insert = []
-    skipped = 0
+    # Local-to-Remote Reconciliation
+    for sys_num, local_data in grouped_records.items():
+        existing_cols = existing_records.get(sys_num, {})
+        
+        for attr_name in ["Office", "Queue", "Open Hours"]:
+            local_val = local_data[attr_name]
+            
+            if attr_name in existing_cols:
+                existing_cell = existing_cols[attr_name]
+                if existing_cell["Value"] != local_val:
+                    # Value changed! Delete and recreate cell
+                    to_delete.append({
+                        "System Number": sys_num,
+                        "AttributeName": attr_name,
+                        "LockVersion": existing_cell["LockVersion"]
+                    })
+                    to_create.append({
+                        "System Number": sys_num,
+                        "AttributeName": attr_name,
+                        "Value": local_val
+                    })
+            else:
+                # New cell! Create it
+                to_create.append({
+                    "System Number": sys_num,
+                    "AttributeName": attr_name,
+                    "Value": local_val
+                })
 
-    for row in valid_rows:
-        pk = primary_key_tuple(row)
-        pk_display = ", ".join(f"{k}='{v}'" for k, v in zip(PRIMARY_KEY_ATTRIBUTES, pk))
-        if pk in existing_keys:
-            print(f"  [SKIP]  {pk_display} already exists — skipping.")
-            skipped += 1
-        else:
-            rows_to_insert.append(row)
+    # Remote-to-Local Cleanup (for obsolete primary keys)
+    for sys_num, existing_cols in existing_records.items():
+        if sys_num not in grouped_records:
+            print(f"  [CLEANUP] Record '{sys_num}' is obsolete. Preparing for deletion.")
+            for attr_name, cell_data in existing_cols.items():
+                to_delete.append({
+                    "System Number": sys_num,
+                    "AttributeName": attr_name,
+                    "LockVersion": cell_data["LockVersion"]
+                })
 
-    if not rows_to_insert:
-        print("-" * 60)
-        print(f"\nDone.  Created: 0  |  Skipped: {skipped}  |  Errors: {len(ROWS) - len(valid_rows)}\n")
-        return
+    # 7. Execute batch changes
+    if to_delete:
+        print(f"Reconciling {len(to_delete)} modified or obsolete attributes (deleting)...")
+        delete_records(connect, INSTANCE_ID, table_id, to_delete)
+    
+    if to_create:
+        print(f"Ingesting {len(to_create)} new or modified attributes (creating)...")
+        create_records(connect, INSTANCE_ID, table_id, to_create)
 
-    # ── Build the batch create payload ───────────────────────────────────────
-    values_payload = [
-        {
-            "PrimaryValues": build_primary_values(row),
-            "Attributes":    build_attributes(row),
-        }
-        for row in rows_to_insert
-    ]
-
-    # ── Call BatchCreateDataTableValues ──────────────────────────────────────
-    created = 0
-    errors  = len(ROWS) - len(valid_rows)   # already-invalid rows
-
-    try:
-        resp = connect.batch_create_data_table_value(
-            InstanceId=INSTANCE_ID,
-            DataTableId=TABLE_ID,
-            Values=values_payload,
-        )
-
-        for success in resp.get("CreatedValues", []):
-            pk_vals = [pv["Value"] for pv in success.get("PrimaryValues", [])]
-            pk_display = ", ".join(
-                f"{k}='{v}'" for k, v in zip(PRIMARY_KEY_ATTRIBUTES, pk_vals)
-            )
-            print(f"  [OK]    Created row: {pk_display}")
-            created += 1
-
-        for failure in resp.get("FailedValues", []):
-            pk_vals = [pv["Value"] for pv in failure.get("PrimaryValues", [])]
-            pk_display = ", ".join(
-                f"{k}='{v}'" for k, v in zip(PRIMARY_KEY_ATTRIBUTES, pk_vals)
-            )
-            err_msg = failure.get("Error", {}).get("Message", "Unknown error")
-            print(f"  [ERROR] Row {pk_display} — {err_msg}")
-            errors += 1
-
-    except ClientError as e:
-        print(f"  [ERROR] Batch create failed: {e.response['Error']['Message']}")
-        errors += len(rows_to_insert)
-
-    print("-" * 60)
-    print(f"\nDone.  Created: {created}  |  Skipped: {skipped}  |  Errors: {errors}\n")
-
+    print("\n[SUCCESS] Ingestion and setup complete!")
 
 if __name__ == "__main__":
     main()

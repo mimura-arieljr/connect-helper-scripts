@@ -6,6 +6,7 @@
 #   python3 downloadViews.py \
 #     --instance-id <source-instance-id> \
 #     --profile <aws-cli-profile> \
+#     --prefix Wisr_ \
 #     --region <aws-region> \
 #     --output-dir ./wisr_views
 #
