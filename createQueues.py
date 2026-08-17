@@ -1,10 +1,18 @@
+import os
+import sys
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import (
+    ClientError,
+    NoCredentialsError,
+    ProfileNotFound,
+    SSOTokenLoadError,
+    TokenRetrievalError,
+)
 
 # ── AWS CONFIG ────────────────────────────────────────────────────────────────
-INSTANCE_ID  = "e18cd0b2-18df-4772-a4fd-810e37f324a4"
+INSTANCE_ID  = "4b98940b-8017-410d-9d2d-450e7d94c286"
 AWS_REGION   = "ap-southeast-2"
-AWS_PROFILE  = "covetrus-prod"                  
+AWS_PROFILE  = "maurice-blackburn-nonprod"                  
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── QUEUES TO CREATE ──────────────────────────────────────────────────────────
@@ -24,341 +32,140 @@ AWS_PROFILE  = "covetrus-prod"
 # ─────────────────────────────────────────────────────────────────────────────
 QUEUES = [
   {
-    "Name": "Care Plans e-Commerce",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Care Plans e-Commerce",
+    "Name": "OB_CST_FCC",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_FCC",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Care Plans e-Commerce",
-    "OutboundCallerIdNumberE164": "+61291026071",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Townsville CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Townsville CS",
+    "Name": "OB_CST_GIT",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_GIT",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Townsville CS",
-    "OutboundCallerIdNumberE164": "+61291026074",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "GAS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "GAS",
+    "Name": "OB_CST_SUPER",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_SUPER",
     "MaxContacts": None,
-    "OutboundCallerIdName": "GAS",
-    "OutboundCallerIdNumberE164": "+61291026075",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "TVL Animal House",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "TVL Animal House",
+    "Name": "OB_CST_PARTNERSHIPS",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_PARTNERSHIPS",
     "MaxContacts": None,
-    "OutboundCallerIdName": "TVL Animal House",
-    "OutboundCallerIdNumberE164": "+61291026076",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Darwin CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Darwin CS",
+    "Name": "OB_CST_MEDNEG",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_MEDNEG",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Darwin CS",
-    "OutboundCallerIdNumberE164": "+61291026078",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Animal House NSW",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Animal House NSW",
+    "Name": "OB_CST_ABUSE",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_ABUSE",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Animal House NSW",
-    "OutboundCallerIdNumberE164": "+61291026082",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Adelaide CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Adelaide CS",
+    "Name": "OB_CST_UNION",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_UNION",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Adelaide CS",
-    "OutboundCallerIdNumberE164": "+61291026084",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Perth CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Perth CS",
+    "Name": "OB_CST_GENERAL",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_GENERAL",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Perth CS",
-    "OutboundCallerIdNumberE164": "+61283483591",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Hobart CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Hobart CS",
+    "Name": "IB_CST_SPECIALIST",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "IB_CST_SPECIALIST",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Hobart CS",
-    "OutboundCallerIdNumberE164": "+61283483593",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Brisbane CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Brisbane CS",
+    "Name": "OB_CST_DEFAULT",
+    "HoursOfOperationName": "OB_CSTCallBack",
+    "Description": "OB_CST_DEFAULT",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Brisbane CS",
-    "OutboundCallerIdNumberE164": "+61283483594",
+    "OutboundCallerIdName": "CST",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   },
   {
-    "Name": "Melbourne CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Melbourne CS",
+    "Name": "OB_REC_DEFAULT",
+    "HoursOfOperationName": "OB_RECCallBack",
+    "Description": "OB_REC_DEFAULT",
     "MaxContacts": None,
-    "OutboundCallerIdName": "Melbourne CS",
-    "OutboundCallerIdNumberE164": "+61283483595",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Brisbane AIRC",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Brisbane AIRC",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Brisbane AIRC",
-    "OutboundCallerIdNumberE164": "+61283483596",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Brisbane Accounts Receivable",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Brisbane Accounts Receivable",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Brisbane Accounts Receivable",
-    "OutboundCallerIdNumberE164": "+61283483597",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "WA No Overflow",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "WA No Overflow",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "WA No Overflow",
-    "OutboundCallerIdNumberE164": "+61283483598",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Provet Vi CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Provet Vi CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Provet Vi CS",
-    "OutboundCallerIdNumberE164": "+61283484101",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VIC NS VH CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VIC NS VH CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VIC NS VH CS",
-    "OutboundCallerIdNumberE164": "+61283484105",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Auckland CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Auckland CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Auckland CS",
-    "OutboundCallerIdNumberE164": "+61283484126",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Christchurch CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Christchurch CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Christchurch CS",
-    "OutboundCallerIdNumberE164": "+61283484182",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Palmerston North CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Palmerston North CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Palmerston North CS",
-    "OutboundCallerIdNumberE164": "+61283484216",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM BNE AA",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM BNE AA",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM BNE AA",
-    "OutboundCallerIdNumberE164": "+61283484223",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "NZ Accounts",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "NZ Accounts",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "NZ Accounts",
-    "OutboundCallerIdNumberE164": "+61283484257",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM SA AA",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM SA AA",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM SA AA",
-    "OutboundCallerIdNumberE164": "+61283484292",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM AU AA",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM AU AA",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM AU AA",
-    "OutboundCallerIdNumberE164": "+61283484294",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM Support",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM Support",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM Support",
-    "OutboundCallerIdNumberE164": "+61283484311",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM A/Hrs",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM A/Hrs",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM A/Hrs",
-    "OutboundCallerIdNumberE164": "+61283484318",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM WA AA",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM WA AA",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM WA AA",
-    "OutboundCallerIdNumberE164": "+61283484363",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "RxWorks CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "RxWorks CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "RxWorks CS",
-    "OutboundCallerIdNumberE164": "+61283484373",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Vision VPM Overflow",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Vision VPM Overflow",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Vision VPM Overflow",
-    "OutboundCallerIdNumberE164": "+61283484395",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "VisionVPM NZ AA",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "VisionVPM NZ AA",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "VisionVPM NZ AA",
-    "OutboundCallerIdNumberE164": "+61283484397",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "RX Overflow",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "RX Overflow",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "RX Overflow",
-    "OutboundCallerIdNumberE164": "+61283484413",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "Provet IT",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "Provet IT",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "Provet IT",
-    "OutboundCallerIdNumberE164": "+61283487321",
-    "OutboundFlowName": "Default outbound",
-    "Tags": {}
-  },
-  {
-    "Name": "NSW CS",
-    "HoursOfOperationName": "Default Hours",
-    "Description": "NSW CS",
-    "MaxContacts": None,
-    "OutboundCallerIdName": "NSW CS",
-    "OutboundCallerIdNumberE164": "+61291021799",
+    "OutboundCallerIdName": "REC",
+    "OutboundCallerIdNumberE164": "+61283481105",
     "OutboundFlowName": "Default outbound",
     "Tags": {}
   }
-    # {
-    #     "Name": "Sales_Queue",
-    #     "HoursOfOperationName": "Business Hours",
-    #     "Description": None,
-    #     "MaxContacts": None,
-    #     "OutboundCallerIdName": None,
-    #     "OutboundCallerIdNumberE164": None,
-    #     "OutboundFlowName": "Default outbound",
-    #     "Tags": {},
-    # },
 ]
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 def get_client(service):
-    session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+    """
+    Builds a boto3 client using AWS_PROFILE. Falls back to AWS_ACCESS_KEY_ID /
+    AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN env vars if the profile's SSO
+    token is missing/expired (e.g. "Error loading SSO Token: Token for
+    <profile> does not exist") or the profile isn't configured at all.
+    """
+    try:
+        session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+        session.get_credentials().get_frozen_credentials()
+    except (ProfileNotFound, SSOTokenLoadError, TokenRetrievalError, NoCredentialsError, AttributeError) as e:
+        print(f"[WARN] Could not use AWS profile '{AWS_PROFILE}' ({e}); falling back to AWS_* environment variables.")
+        if not os.environ.get("AWS_ACCESS_KEY_ID") or not os.environ.get("AWS_SECRET_ACCESS_KEY"):
+            print("[ERROR] AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY not set in environment. Cannot authenticate.")
+            sys.exit(1)
+        session = boto3.Session(
+            aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+            aws_session_token=os.environ.get("AWS_SESSION_TOKEN"),
+            region_name=AWS_REGION,
+        )
     return session.client(service)
 
 

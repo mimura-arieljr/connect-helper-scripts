@@ -1,15 +1,42 @@
+import os
+import sys
 import boto3
 import json
+from botocore.exceptions import (
+    NoCredentialsError,
+    ProfileNotFound,
+    SSOTokenLoadError,
+    TokenRetrievalError,
+)
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
-INSTANCE_ID   = "d04a4549-bb61-41dc-81b6-dbc765c30fdb"  
+INSTANCE_ID   = "d04a4549-bb61-41dc-81b6-dbc765c30fdb"
 AWS_PROFILE   = "lmg-prod"
-AWS_REGION    = "ap-southeast-2"   
-QUEUE_TYPES   = ["STANDARD"] 
+AWS_REGION    = "ap-southeast-2"
+QUEUE_TYPES   = ["STANDARD"]
 # ─────────────────────────────────────────────────────────────────────────────
 
 def get_client(service):
-    session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+    """
+    Builds a boto3 client using AWS_PROFILE. Falls back to AWS_ACCESS_KEY_ID /
+    AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN env vars if the profile's SSO
+    token is missing/expired (e.g. "Error loading SSO Token: Token for
+    <profile> does not exist") or the profile isn't configured at all.
+    """
+    try:
+        session = boto3.Session(profile_name=AWS_PROFILE, region_name=AWS_REGION)
+        session.get_credentials().get_frozen_credentials()
+    except (ProfileNotFound, SSOTokenLoadError, TokenRetrievalError, NoCredentialsError, AttributeError) as e:
+        print(f"[WARN] Could not use AWS profile '{AWS_PROFILE}' ({e}); falling back to AWS_* environment variables.")
+        if not os.environ.get("AWS_ACCESS_KEY_ID") or not os.environ.get("AWS_SECRET_ACCESS_KEY"):
+            print("[ERROR] AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY not set in environment. Cannot authenticate.")
+            sys.exit(1)
+        session = boto3.Session(
+            aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+            aws_session_token=os.environ.get("AWS_SESSION_TOKEN"),
+            region_name=AWS_REGION,
+        )
     return session.client(service)
 
 
